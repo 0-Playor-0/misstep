@@ -160,7 +160,10 @@ def _(n):
     if n.op == "add":
         (c, x), (d, y) = split(n.args[0]), split(n.args[1])
         if x == y and x.op in ("var", "pow"):
-            return [mk("mul", num(c + d), mk("pow", x, num(2)))]
+            out = [mk("mul", num(c + d), mk("pow", x, num(2)))]
+            if c == 1 and d == 1:
+                out.append(mk("pow", x, num(2)))     # x + x = x^2
+            return out
     return []
 
 

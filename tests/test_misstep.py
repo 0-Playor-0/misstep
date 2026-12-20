@@ -77,6 +77,10 @@ def test_parser_keeps_structure_for_order_of_operations():
     (["x^2 - 5x + 6 = 0", "(x - 2)(x - 3) = 0", "x = 2 or x = 3"], None),
     (["x = 2", "y = 2"], 1),
     (["x^2 - 5x + 6 = 0", "x = 2 or x = 4"], 1),
+    (["x^2 = 9", "x = ±3"], None),
+    (["x² − 9 = 0", "x = ±3"], None),
+    (["x^2 = 9", "x = -3, 3"], None),
+    (["e^x = 1", "x = 0"], None),
 ])
 def test_edge_cases_from_review(lines, first_wrong):
     assert check_solution(lines).first_wrong == first_wrong
@@ -86,3 +90,24 @@ def test_factoring_completeness_only_when_asked():
     assert check_solution(["3x^2 - 48", "3(x^2 - 16)"]).first_wrong is None
     rep = check_solution(["3x^2 - 48", "3(x^2 - 16)"], final_factor=True)
     assert rep.first_wrong == 1 and rep.diagnosis["matches"][0]["rule_id"] == "incomplete_factoring"
+
+
+def test_dropped_root_is_named():
+    rep = check_solution(["x^2 - 4 = 0", "x = 2"])
+    assert rep.first_wrong == 1 and rep.diagnosis["matches"][0]["rule_id"] == "dropped_solution"
+
+
+def test_two_terms_moved_keeping_signs():
+    rep = check_solution(["3x + 2 = 2x + 7", "5x = 9"])
+    assert rep.diagnosis["matches"][0]["rule_id"] == "move_term_keep_sign"
+
+
+def test_x_plus_x_is_not_x_squared():
+    rep = check_solution(["x + x", "x^2"])
+    assert rep.diagnosis["matches"][0]["rule_id"] == "like_terms_multiply_variable"
+
+
+def test_practice_answer_for_equation_reads_cleanly():
+    from misstep.practice import practice_like
+    p = practice_like("2x + 5 = 11")
+    assert p["answer"].startswith("x = ")

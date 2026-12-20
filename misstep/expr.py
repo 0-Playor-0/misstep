@@ -178,6 +178,8 @@ class _Parser:
             a, b = v.split("/")
             return mk("div", num(sp.Rational(a)), num(sp.Rational(b)))
         if k == "var":
+            if v == "e" and self.peek() == ("op", "^"):
+                return Node("num", (), sp.E)
             return var(v)
         if k == "op" and v == "(":
             node = self.expr(0)
@@ -230,9 +232,21 @@ def parse_line(text: str):
     """Parse a line into a Node (expression) or Relation (equation/inequality)."""
     t = text.strip().rstrip(".")
     t = re.sub(r"^(answer|result|ans)\s*[:=]\s*", "", t, flags=re.I)
+    # x = ±3  ->  x = 3 or x = -3
+    m = re.match(r"^\s*([a-zA-Z])\s*=\s*(?:±|\+/-)\s*(.+)$", t)
+    if m:
+        return AnyOf((parse_line(f"{m.group(1)} = {m.group(2)}"), parse_line(f"{m.group(1)} = -({m.group(2)})")))
+    # x = -3, 3  ->  x = -3 or x = 3
+    m = re.match(r"^\s*([a-zA-Z])\s*=\s*([^=<>]+?(?:,[^=<>]+)+)$", t)
+    if m:
+        return AnyOf(tuple(parse_line(f"{m.group(1)} = {v}") for v in m.group(2).split(",")))
     pieces = re.split(r"\s+or\s+|\s*,\s*|\s+OR\s+", t)
     if len(pieces) > 1 and all(REL.search(p) for p in pieces):
-        return AnyOf(tuple(parse_line(p) for p in pieces))
+        rels = tuple(parse_line(p) for p in pieces)
+        lhs_vars = {r.lhs.value for r in rels if isinstance(r, Relation) and r.lhs.op == "var"}
+        if len(lhs_vars) == 1:          # "x = 2 or x = 3"; not "y = 2x + 1, x = 3"
+            return AnyOf(rels)
+        raise ParseError("write one equation per line")
     parts = REL.split(t)
     if len(parts) == 1:
         return parse(t)

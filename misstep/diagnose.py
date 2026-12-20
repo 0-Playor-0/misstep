@@ -167,6 +167,12 @@ def _relation_candidates(r: Relation):
                 cand2_side, cand2_other = _build(new_ts), mk("div", other, c)
                 cand2 = Relation(cand2_side, r.rel, cand2_other) if name == "lhs" else Relation(cand2_other, r.rel, cand2_side)
                 yield "divide_one_term_only", cand2, to_text(t)
+    # moving several terms at once, all keeping their signs (3x + 2 = 2x + 7 -> 5x = 9)
+    lt, rt = _terms(r.lhs), _terms(r.rhs)
+    var_l = [t for t in lt if _has_var(t[1])] + [t for t in rt if _has_var(t[1])]
+    const_r = [t for t in rt if not _has_var(t[1])] + [t for t in lt if not _has_var(t[1])]
+    if var_l and const_r and (any(not _has_var(t[1]) for t in lt) or any(_has_var(t[1]) for t in rt)):
+        yield "move_term_keep_sign", Relation(_build(var_l), r.rel, _build(const_r)), "every term that changed side"
     if r.rel != "=":
         yield "inequality_not_flipped", Relation(r.lhs, _FLIP[r.rel], r.rhs), f"{_txt(r)}"
     if r.lhs.op == "abs" and r.rel == "=":
@@ -249,6 +255,9 @@ def _student_value(text: str, subs):
     t = re.sub(r"\s*\((prime|cannot|not factorable)[^)]*\)\s*$", "", text.strip(), flags=re.I)
     if _NO_REAL_WORDS.search(t):
         return NO_REAL, None
+    if re.search(r"[=<>≤≥]", t):
+        obj = parse_line(t)               # parse_line turns "x = ±3" into "x = 3 or x = -3"
+        return obj, False
     pm = "±" in t or "+/-" in t
     t = t.replace("±", "").replace("+/-", "")
     obj = parse_line(t)
@@ -291,6 +300,18 @@ def diagnose_step(prev: str, cur: str, subs: dict | None = None, final_factor: b
                     add(rid, where, _txt(cand))
             except Exception:
                 continue
+        # lost a solution, e.g. x^2 = 9 -> x = 3 (only the positive root)
+        try:
+            (pv, ps), (cv, cs) = prev_set, cur_set
+            if (isinstance(ps, sp.FiniteSet) and isinstance(cs, sp.FiniteSet) and 0 < len(cs) < len(ps)
+                    and all(any(abs(complex(sp.N(a)) - complex(sp.N(b))) < 1e-6 for b in ps) for a in cs)):
+                matches.insert(0, Match("dropped_solution", "Keeping only one solution",
+                                        "x² = 9 gives x = 3 only (the negative root is forgotten)",
+                                        "x² = 9 has two solutions, x = 3 and x = -3. Check whether a negative value also works.",
+                                        _txt(prev_obj) if isinstance(prev_obj, Relation) else "", _txt(cur_val) if isinstance(cur_val, Relation) else str(cur_val)))
+                return Diagnosis(False, matches)
+        except Exception:
+            pass
         # a variable read as its position in the alphabet (a = 1, b = 2 ...)
         if isinstance(cur_val, Relation) and cur_val.lhs.op == "var":
             v = cur_val.lhs.value.lower()
@@ -408,7 +429,7 @@ def check_solution(lines: list[str], subs: dict | None = None, final_factor: boo
     errors = {}
     for i, l in enumerate(lines):
         try:
-            obj = parse_line(l.replace("±", ""))
+            obj = parse_line(l) if re.search(r"[=<>≤≥]", l) else parse_line(l.replace("±", ""))
         except (ParseError, Exception) as e:
             if not _NO_REAL_WORDS.search(l):
                 errors[i] = str(e)

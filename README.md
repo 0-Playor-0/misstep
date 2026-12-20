@@ -44,7 +44,7 @@ not invent a reason.
 
 ## What it covers
 
-47 misconceptions (43 rewrite rules in `misstep/malrules.py` and 4
+48 misconceptions (43 rewrite rules in `misstep/malrules.py` and 5
 answer-level checks in `misstep/diagnose.py`) across absolute value,
 exponents, radicals, fractions, negative numbers, like terms, order of
 operations, decimals, factoring, distribution, and linear equations and
@@ -53,6 +53,10 @@ factorisation is complete.
 
 ## Closest existing work
 
+- **Cognitive Tutor / MATHia** (Carnegie Learning): the classic approach.
+  Model tracing checks each step against correct and buggy production rules,
+  but only inside problems authored for the tutor. Misstep checks free-form
+  working that the student types for any problem it can parse.
 - **Feldman et al., CHI 2018** (Microsoft Research), *Automatic Diagnosis of
   Students' Misconceptions in K-8 Mathematics*: matches a wrong final answer
   to buggy procedures for arithmetic. Misstep works line by line on
@@ -96,6 +100,12 @@ Limitations, honestly:
   collected from real students. Real working is messier.
 - **Word problems are out of scope.** Two thirds of the benchmark rows are
   word problems, comparisons or statistics questions that Misstep cannot read.
+- **False alarms.** 5.1% of the benchmark's correct answers are flagged as
+  wrong. In the dev split, the ones we looked at came from the benchmark
+  rounding its own intermediate steps, and a few listed "correct" answers
+  that don't check out (for example 28 - (-1) + (-1) given as 29).
+- **One mistake per step.** If a single line hides two different
+  misconceptions, Misstep flags the line but usually cannot name both.
 - **Some answers are ambiguous.** `24 - (-35) = -11` can come from more than
   one misconception; Misstep lists every rule that reproduces the step.
 - **The rules were written with the MalruleLib list of misconception names in

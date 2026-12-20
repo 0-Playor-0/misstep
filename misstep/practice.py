@@ -32,16 +32,22 @@ def practice_like(problem: str, seed: int = 0) -> dict | None:
         text = re.sub(r"(?<![\^\d.])\d+(?![\d.]*\s*/\s*0)", swap, problem)
         if text == problem or re.search(r"(?<!\d)(\d+)/\1(?!\d)", text):
             continue
+        dens_old = re.findall(r"/(\d+)", problem)
+        dens_new = re.findall(r"/(\d+)", text)
+        if len(dens_old) >= 2 and (len(set(dens_old)) == 1) != (len(set(dens_new)) == 1):
+            continue
         try:
             obj = parse_line(text)
             if isinstance(obj, Relation):
                 from .diagnose import _solution_set
                 sol = _solution_set(obj)
-                if isinstance(sol, sp.FiniteSet) and len(sol) == 1:
-                    v = next(iter((to_sympy(obj.lhs) - to_sympy(obj.rhs)).free_symbols))
-                    ans = f"{v} = {next(iter(sol))}"
+                v, sset = sol if sol else (None, None)
+                if v is not None and isinstance(sset, sp.FiniteSet) and len(sset) >= 1:
+                    ans = " or ".join(f"{v} = {x}" for x in sset)
+                elif v is not None and sset is not None:
+                    ans = f"{v} in {sset}".replace("**", "^")
                 else:
-                    ans = None if sol is None else str(sol).replace("**", "^")
+                    ans = None
             else:
                 ans = pretty(to_sympy(obj))
             return {"problem": text, "answer": ans}
