@@ -205,9 +205,8 @@ working never leaves their machine.
 
 ## How it was built
 
-Built from 20 December 2026 with Claude (Anthropic) as an AI coding assistant,
-which the ForgeHacks rules allow. Misstep is entered in ForgeHacks December 2026
-and in Arbiter Hacks V1. The checking engine is symbolic AI (search over
+Built from 20 December 2026 with Claude (Anthropic) as an AI coding assistant.
+Misstep is entered in Arbiter Hacks V1. The checking engine is symbolic AI (search over
 executable student models); the handwriting reader is a neural network we
 trained. It makes no LLM calls.
 
