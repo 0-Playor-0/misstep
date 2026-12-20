@@ -450,19 +450,19 @@ RULES.append(Malrule(id="decimals_as_whole_numbers", name="Ignoring the decimal 
 
 RELATION_RULES = [
     Malrule(id="move_term_keep_sign", name="Moving a term across '=' without changing its sign",
-            wrong="3x + 16 = x + 18 → 3x + x + 16 = 18", right="Moving a term to the other side flips its sign (you subtract it from both sides).",
+            wrong="a + b = c becomes a = c + b (the term keeps its sign)", right="Moving a term to the other side flips its sign (you subtract it from both sides).",
             kind="relation", maps_to=("algebra.change_side_change_sign",), specificity=3),
     Malrule(id="cancel_across_equals", name="Cancelling a term across '='",
-            wrong="3x = 2x + 3 → 3x = 3", right="Whatever you remove from one side you must remove from the other: 3x - 2x = 3.",
+            wrong="a = b + c becomes a = c (a term removed from one side only)", right="Whatever you remove from one side you must remove from the other: 3x - 2x = 3.",
             kind="relation", maps_to=("algebra.cancel_across_equals",), specificity=3),
     Malrule(id="divide_one_term_only", name="Dividing only one term",
-            wrong="4x + 18 = 58 → x + 18 = 14.5", right="Divide every term on both sides, or move the constant first.",
+            wrong="ax + b = c becomes x + b = c ÷ a", right="Divide every term on both sides, or move the constant first.",
             kind="relation", maps_to=("algebra.divide_one_term_only",), specificity=3),
     Malrule(id="inequality_not_flipped", name="Not flipping the inequality when dividing by a negative",
-            wrong="-3x < -17 → x < 17/3", right="Multiplying or dividing an inequality by a negative number flips its direction.",
+            wrong="-ax < b becomes x < b ÷ (-a), with the sign left as it was", right="Multiplying or dividing an inequality by a negative number flips its direction.",
             kind="relation", maps_to=("algebra.forget_negative_division",), specificity=3),
     Malrule(id="absolute_value_equals_negative", name="Absolute value equal to a negative",
-            wrong="|x| = -25 → x = 25", right="An absolute value is never negative, so |x| = -25 has no solution.",
+            wrong="|x| = -a becomes x = a", right="An absolute value is never negative, so |x| = -25 has no solution.",
             kind="relation", maps_to=("absolute_value.absolute_value_makes_positive",), specificity=3),
 ]
 

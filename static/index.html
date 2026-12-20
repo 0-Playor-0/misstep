@@ -100,7 +100,7 @@ async function run() {
   const dg = d.diagnosis, m = dg.matches[0];
   if (!m) { out.innerHTML = `<div class="card"><h2>Line ${d.first_wrong + 1} does not follow from line ${d.first_wrong}.</h2><div>${esc(dg.note)}</div></div>`; return; }
   let html = `<div class="card"><h2>Line ${d.first_wrong + 1}: ${esc(m.name)}</h2>` +
-    `<div class="k">What happened</div><div>Applied to <code>${esc(m.location)}</code>, the rule <b>${esc(m.wrong)}</b> gives <code>${esc(m.buggy_step)}</code>, which is exactly your line ${d.first_wrong + 1}.</div>` +
+    `<div class="k">What happened</div><div>Applied to <code>${esc(m.location)}</code>, the rule <b>${esc(m.wrong)}</b> gives <code>${esc(m.buggy_step)}</code>, which matches your line ${d.first_wrong + 1}.</div>` +
     `<div class="k">The correct rule</div><div>${esc(m.right)}</div>`;
   if (dg.matches.length > 1) html += `<div class="alt">Also consistent with: ${dg.matches.slice(1).map(x => esc(x.name)).join('; ')}</div>`;
   if (d.practice) html += `<div class="k">Try one</div><div><code>${esc(d.practice.problem)}</code>` + (d.practice.answer ? ` <details style="display:inline"><summary>answer</summary><code>${esc(d.practice.answer)}</code></details>` : '') + `</div>`;
