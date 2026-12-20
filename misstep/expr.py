@@ -292,6 +292,13 @@ def to_text(n: Node, parent_prec=0, right=False, parent_op=None) -> str:
     if op == "neg":
         s = "-" + to_text(a[0], 3)
         return f"({s})" if parent_prec >= 2 else s
+    if op == "div" and a[0].op == "num" and a[1].op == "num" and a[0].value >= 0 and a[1].value > 0 \
+            and a[0].value.is_Integer and a[1].value.is_Integer:
+        s = f"{a[0].value}/{a[1].value}"
+        return f"({s})" if parent_prec >= 4 else s
+    if op == "mul" and a[0].op == "num" and a[0].value >= 0 and (a[1].op == "var" or (a[1].op == "pow" and a[1].args[0].op == "var")):
+        s = to_text(a[0], 2, False, op) + to_text(a[1], 4, True, op)
+        return f"({s})" if parent_prec > 2 else s
     p = _PREC[op]
     sym_ = {"add": " + ", "sub": " - ", "mul": " × ", "div": " ÷ ", "pow": "^"}[op]
     if op == "pow":

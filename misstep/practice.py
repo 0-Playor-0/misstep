@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import random
 import re
+import zlib
 
 import sympy as sp
 
@@ -15,7 +16,7 @@ def pretty(v) -> str:
 
 def practice_like(problem: str, seed: int = 0) -> dict | None:
     """Swap the whole numbers in the problem for new ones of similar size."""
-    rnd = random.Random(seed or hash(problem) & 0xFFFF)
+    rnd = random.Random(seed or zlib.crc32(problem.encode()))
 
     def swap(m):
         v = int(m.group(0))
@@ -29,7 +30,7 @@ def practice_like(problem: str, seed: int = 0) -> dict | None:
 
     for _ in range(20):
         text = re.sub(r"(?<![\^\d.])\d+(?![\d.]*\s*/\s*0)", swap, problem)
-        if text == problem:
+        if text == problem or re.search(r"(?<!\d)(\d+)/\1(?!\d)", text):
             continue
         try:
             obj = parse_line(text)
