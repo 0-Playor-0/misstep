@@ -43,7 +43,8 @@ _SUP = {"²": "^2", "³": "^3", "⁴": "^4", "¹": "^1", "⁰": "^0"}
 _REPL = [("−", "-"), ("–", "-"), ("×", "*"), ("·", "*"), ("÷", "/"), ("**", "^"),
          ("[", "("), ("]", ")"), ("{", "("), ("}", ")"), ("\\cdot", "*"),
          ("\\times", "*"), ("\\div", "/"), ("sqrt", "√")]
-_TOKEN = re.compile(r"\s*(?:(\d+/\d+(?![\d.]))|(\d+\.\d*|\d*\.\d+|\d+)|([a-zA-Z])|(.))")
+_TOKEN = re.compile(r"\s*(?:(sin|cos|tan|log|ln|exp)(?=\s*[(\d√a-zA-Z])|(\d+/\d+(?![\d.]))|(\d+\.\d*|\d*\.\d+|\d+)|([a-zA-Z])|(.))")
+FUNCS = {"sin": sp.sin, "cos": sp.cos, "tan": sp.tan, "log": lambda x: sp.log(x, 10), "ln": sp.log, "exp": sp.exp}
 
 
 class ParseError(ValueError):
@@ -60,8 +61,10 @@ def tokenize(text: str) -> list[tuple[str, str]]:
     s = re.sub(r"(?<![\d./])(\d+)\s+(\d+/\d+)(?![\d./])", r"(\1+\2)", s)
     out = []
     for m in _TOKEN.finditer(s):
-        f, n, v, o = m.groups()
-        if f is not None:
+        fn, f, n, v, o = m.groups()
+        if fn is not None:
+            out.append(("fn", fn))
+        elif f is not None:
             out.append(("frac", f))
         elif n is not None:
             out.append(("num", n))
@@ -99,7 +102,7 @@ class _Parser:
 
     def starts_atom(self, tok):
         k, v = tok
-        if k in ("num", "var", "frac"):
+        if k in ("num", "var", "frac", "fn"):
             return True
         if k == "op" and v in ("(", "√"):
             return True
@@ -169,6 +172,8 @@ class _Parser:
         k, v = self.take()
         if k == "num":
             return num(sp.Rational(v))
+        if k == "fn":
+            return Node("fn", (self.atom(),), v)
         if k == "frac":
             a, b = v.split("/")
             return mk("div", num(sp.Rational(a)), num(sp.Rational(b)))
@@ -215,10 +220,19 @@ class Relation:
     rhs: Node
 
 
+@dataclass(frozen=True)
+class AnyOf:
+    """Several relations joined by 'or' (e.g. x = 2 or x = 3)."""
+    rels: tuple
+
+
 def parse_line(text: str):
     """Parse a line into a Node (expression) or Relation (equation/inequality)."""
     t = text.strip().rstrip(".")
     t = re.sub(r"^(answer|result|ans)\s*[:=]\s*", "", t, flags=re.I)
+    pieces = re.split(r"\s+or\s+|\s*,\s*|\s+OR\s+", t)
+    if len(pieces) > 1 and all(REL.search(p) for p in pieces):
+        return AnyOf(tuple(parse_line(p) for p in pieces))
     parts = REL.split(t)
     if len(parts) == 1:
         return parse(t)
@@ -254,6 +268,8 @@ def to_sympy(n: Node):
         return sp.Abs(to_sympy(a[0]))
     if op == "floor":
         return sp.floor(to_sympy(a[0]))
+    if op == "fn":
+        return FUNCS[n.value](to_sympy(a[0]))
     x, y = to_sympy(a[0]), to_sympy(a[1])
     if op == "add":
         return x + y
@@ -289,6 +305,8 @@ def to_text(n: Node, parent_prec=0, right=False, parent_op=None) -> str:
         return f"|{to_text(a[0])}|"
     if op == "floor":
         return f"floor({to_text(a[0])})"
+    if op == "fn":
+        return f"{n.value}({to_text(a[0])})"
     if op == "neg":
         s = "-" + to_text(a[0], 3)
         return f"({s})" if parent_prec >= 2 else s

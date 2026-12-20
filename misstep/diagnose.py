@@ -6,7 +6,7 @@ from dataclasses import dataclass, field, asdict
 
 import sympy as sp
 
-from .expr import (Node, Relation, ParseError, mk, num, parse, parse_line, to_sympy,
+from .expr import (Node, Relation, AnyOf, ParseError, mk, num, parse, parse_line, to_sympy,
                    to_text, walk, replace_at, STANDARD)
 from .malrules import RULES, RELATION_RULES, BY_ID, Malrule
 
@@ -17,7 +17,10 @@ _NO_REAL_WORDS = re.compile(r"no (real )?solution|undefined|not real|no real|∅
 # ------------------------------------------------------------------ values
 
 def _value(n: Node, subs):
-    v = to_sympy(n)
+    try:
+        v = to_sympy(n)
+    except ZeroDivisionError:
+        return NO_REAL
     if subs:
         v = v.subs({sp.Symbol(k, real=True): val for k, val in subs.items()})
     return v
@@ -67,17 +70,36 @@ _FLIP = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "=": "="}
 _SP_REL = {"=": sp.Eq, "<": sp.Lt, ">": sp.Gt, "<=": sp.Le, ">=": sp.Ge}
 
 
-def _solution_set(r: Relation, subs=None):
+def _solution_set(r, subs=None):
+    """(variable or None, set of real solutions). A relation with no variable is all-or-nothing."""
+    if isinstance(r, AnyOf):
+        parts = [_solution_set(x, subs) for x in r.rels]
+        if any(p is None for p in parts):
+            return None
+        vs = {p[0] for p in parts if p[0] is not None}
+        if len(vs) > 1:
+            return None
+        return (next(iter(vs)) if vs else None, sp.Union(*[p[1] for p in parts]))
     lhs, rhs = _value(r.lhs, subs), _value(r.rhs, subs)
+    if NO_REAL in (lhs, rhs):
+        return None
     syms = (lhs - rhs).free_symbols
+    if not syms:
+        truth = bool(_SP_REL[r.rel](lhs, rhs))
+        return (None, sp.S.Reals if truth else sp.S.EmptySet)
     if len(syms) != 1:
         return None
     x = next(iter(syms))
-    return sp.solveset(_SP_REL[r.rel](lhs, rhs), x, domain=sp.S.Reals)
+    return (x, sp.solveset(_SP_REL[r.rel](lhs, rhs), x, domain=sp.S.Reals))
 
 
 def _sets_close(a, b, places):
     if a is None or b is None:
+        return False
+    (va, a), (vb, b) = a, b
+    if va is not None and vb is not None and va != vb:
+        return False
+    if (va is None) != (vb is None) and not ({a, b} <= {sp.S.Reals, sp.S.EmptySet}):
         return False
     if a == b:
         return True
@@ -230,7 +252,7 @@ def _student_value(text: str, subs):
     pm = "±" in t or "+/-" in t
     t = t.replace("±", "").replace("+/-", "")
     obj = parse_line(t)
-    if isinstance(obj, Relation):
+    if isinstance(obj, (Relation, AnyOf)):
         return obj, pm
     return _realness(_value(obj, subs)), pm
 
@@ -251,17 +273,19 @@ def diagnose_step(prev: str, cur: str, subs: dict | None = None, final_factor: b
         matches.append(Match(r.id, r.name, r.wrong, r.right, location, buggy))
 
     # ----- relations (equations / inequalities)
-    if isinstance(prev_obj, Relation):
+    if isinstance(prev_obj, AnyOf):
+        prev_obj = prev_obj  # handled by _solution_set
+    if isinstance(prev_obj, (Relation, AnyOf)):
         prev_set = _solution_set(prev_obj, subs)
-        if isinstance(cur_val, Relation):
+        if isinstance(cur_val, (Relation, AnyOf)):
             cur_set = _solution_set(cur_val, subs)
         elif cur_val == NO_REAL:
-            cur_set = sp.S.EmptySet
+            cur_set = (None, sp.S.EmptySet)
         else:
             return Diagnosis(False, [], "The step changed an equation into an expression.")
         if _sets_close(prev_set, cur_set, places):
             return Diagnosis(True)
-        for rid, cand, where in _relation_candidates(prev_obj):
+        for rid, cand, where in (_relation_candidates(prev_obj) if isinstance(prev_obj, Relation) else []):
             try:
                 if _sets_close(_solution_set(cand, subs), cur_set, places):
                     add(rid, where, _txt(cand))
@@ -378,20 +402,20 @@ class StepReport:
     parse_errors: dict
 
 
-def check_solution(lines: list[str], subs: dict | None = None) -> StepReport:
+def check_solution(lines: list[str], subs: dict | None = None, final_factor: bool = False) -> StepReport:
     """lines[0] is the problem; each later line is the student's next step."""
     lines = [l for l in (x.strip() for x in lines) if l]
     errors = {}
     for i, l in enumerate(lines):
         try:
-            parse_line(l.replace("±", ""))
+            obj = parse_line(l.replace("±", ""))
         except (ParseError, Exception) as e:
             if not _NO_REAL_WORDS.search(l):
                 errors[i] = str(e)
     for i in range(1, len(lines)):
         if i in errors or (i - 1) in errors:
             continue
-        d = diagnose_step(lines[i - 1], lines[i], subs)
+        d = diagnose_step(lines[i - 1], lines[i], subs, final_factor=final_factor and i == len(lines) - 1)
         if not d.step_ok:
             return StepReport(lines, i, d.to_dict(), errors)
     return StepReport(lines, None, None, errors)

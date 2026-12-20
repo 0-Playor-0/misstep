@@ -27,6 +27,10 @@ CASES = [
     ("3x = 2x + 3", "x = 1", None, "cancel_across_equals"),
     ("-3x < -17", "x < 5.67", None, "inequality_not_flipped"),
     ("2(x + 3)", "2x + 3", None, "distribute_to_first_term_only"),
+    ("-3^2", "9", None, "negative_base_squared"),
+    ("2x + 3x", "5x^2", None, "like_terms_multiply_variable"),
+    ("0.5 + 0.25", "0.30", None, "decimal_parts_added_as_whole_numbers"),
+    ("2 × 3 + 4", "14", None, "adding_before_multiplying"),
 ]
 
 
@@ -50,7 +54,7 @@ def test_accepts_correct_steps(prev, cur):
 
 
 def test_unknown_mistake_is_flagged_without_a_made_up_reason():
-    d = diagnose_step("2x + 3x", "7x")
+    d = diagnose_step("2x + 3x", "8x")
     assert not d.step_ok and d.matches == []
 
 
@@ -62,3 +66,23 @@ def test_first_wrong_line_is_found():
 def test_parser_keeps_structure_for_order_of_operations():
     assert to_sympy(parse("10 + 10 × 3")) == 40
     assert to_sympy(parse("10 + 10 × 3", LEFT_TO_RIGHT)) == 60
+
+
+@pytest.mark.parametrize("lines,first_wrong", [
+    (["4/0", "undefined"], None),
+    (["sin(x)^2 + cos(x)^2", "1"], None),
+    (["log(100)", "2"], None),
+    (["x + 1 = x + 1", "0 = 0"], None),
+    (["x + 2 = x + 3", "no solution"], None),
+    (["x^2 - 5x + 6 = 0", "(x - 2)(x - 3) = 0", "x = 2 or x = 3"], None),
+    (["x = 2", "y = 2"], 1),
+    (["x^2 - 5x + 6 = 0", "x = 2 or x = 4"], 1),
+])
+def test_edge_cases_from_review(lines, first_wrong):
+    assert check_solution(lines).first_wrong == first_wrong
+
+
+def test_factoring_completeness_only_when_asked():
+    assert check_solution(["3x^2 - 48", "3(x^2 - 16)"]).first_wrong is None
+    rep = check_solution(["3x^2 - 48", "3(x^2 - 16)"], final_factor=True)
+    assert rep.first_wrong == 1 and rep.diagnosis["matches"][0]["rule_id"] == "incomplete_factoring"

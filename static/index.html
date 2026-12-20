@@ -44,6 +44,7 @@
       <textarea id="work" spellcheck="false"></textarea>
       <div class="row">
         <button class="primary" id="go">Check my steps</button>
+        <label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ff"> Final answer must be fully factored</label>
         <select id="ex" aria-label="Examples">
           <option value="">Try an example…</option>
         </select>
@@ -60,11 +61,13 @@
 <script>
 const EXAMPLES = {
   "Expanding a bracket squared": "(x + 3)^2 - 2x\nx^2 + 9 - 2x\nx^2 - 2x + 9",
-  "Solving an equation": "3x + 16 = x + 18\n3x + x + 16 = 18\n4x + 16 = 18\n4x = 2\nx = 0.5",
+  "Solving an equation": "5x + 7 = 2x + 19\n5x + 2x + 7 = 19\n7x = 12\nx = 12/7",
   "Powers": "(2x^3)^4\n2x^12",
   "Fractions": "2/5 + 1/4\n3/9\n1/3",
   "Order of operations": "10 + 10 × 3\n20 × 3\n60",
   "Negative numbers": "26 - (-15)\n26 - 15\n11",
+  "Like terms": "2x + 3x + 4\n5x^2 + 4",
+  "Factoring (tick the box)": "3x^2 - 48\n3(x^2 - 16)",
   "All correct": "2(x + 3) - 4\n2x + 6 - 4\n2x + 2",
 };
 const ex = document.getElementById('ex');
@@ -76,7 +79,7 @@ document.getElementById('go').onclick = run;
 function esc(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 async function run() {
   const lines = work.value.split('\n');
-  const r = await fetch('/api/check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({lines})});
+  const r = await fetch('/api/check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({lines, final_answer_check_factoring: document.getElementById('ff').checked})});
   const d = await r.json();
   const ul = document.getElementById('steps'); ul.innerHTML = '';
   d.lines.forEach((l, i) => {

@@ -44,11 +44,31 @@ not invent a reason.
 
 ## What it covers
 
-43 misconceptions across absolute value, exponents, radicals, fractions,
-negative numbers, order of operations, decimals, factoring, distribution, and
-linear equations and inequalities. See `misstep/malrules.py`.
+47 misconceptions (43 rewrite rules in `misstep/malrules.py` and 4
+answer-level checks in `misstep/diagnose.py`) across absolute value,
+exponents, radicals, fractions, negative numbers, like terms, order of
+operations, decimals, factoring, distribution, and linear equations and
+inequalities. Tick "Final answer must be fully factored" to also check that a
+factorisation is complete.
+
+## Closest existing work
+
+- **Feldman et al., CHI 2018** (Microsoft Research), *Automatic Diagnosis of
+  Students' Misconceptions in K-8 Mathematics*: matches a wrong final answer
+  to buggy procedures for arithmetic. Misstep works line by line on
+  algebra, compares equations and inequalities by solution set, allows for
+  the rounding a student shows, and generates a practice problem.
+- **CheckMySteps** (Skycak, 2019): flags wrong algebra steps with SymPy and
+  coarse mistake classes. Misstep names the specific misconception and the
+  part of the line it acted on.
+- **MalruleLib** (ACL 2026): a benchmark of executable misconceptions for
+  testing LLMs, not a tutor. We use it only to measure Misstep.
 
 ## How well it works
+
+This benchmark tests one step: from a problem straight to a wrong final
+answer. Finding the first wrong line in longer working uses the same engine
+and is covered by unit tests (`tests/`), but is not measured on a benchmark.
 
 Measured on the public MalruleLib benchmark file (`data/raw_data.csv`), which
 pairs generated problems with the answer a student holding a known
@@ -80,7 +100,9 @@ Limitations, honestly:
   one misconception; Misstep lists every rule that reproduces the step.
 - **The rules were written with the MalruleLib list of misconception names in
   view**, and the dev split was used to fix parsing and label mapping. The test
-  split was not used for any change.
+  split was not used for any change. After an independent review we fixed
+  input bugs and added four misconceptions, then reran both splits; the
+  numbers above are from that rerun.
 - The LLM figures quoted above are from the cited papers, not measured here,
   and the MalruleLib task (predicting a student's answer) is not the same task
   as Misstep's (naming the misconception from the answer).
@@ -105,7 +127,8 @@ uvicorn misstep.app:app --port 8000
 python -m pytest -q
 ```
 
-Runs on a laptop CPU; no API keys, no GPU, no data leaves the machine.
+Runs on a laptop CPU with no API keys or GPU. Run locally, a student's
+working never leaves their machine.
 
 ## How it was built
 

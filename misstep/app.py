@@ -27,7 +27,7 @@ def index():
 
 @app.post("/api/check")
 def check(work: Work):
-    rep = check_solution(work.lines)
+    rep = check_solution(work.lines, final_factor=work.final_answer_check_factoring)
     out = {"lines": rep.lines, "first_wrong": rep.first_wrong, "diagnosis": rep.diagnosis,
            "parse_errors": rep.parse_errors, "practice": None}
     if rep.first_wrong is not None and rep.diagnosis and rep.diagnosis["matches"]:

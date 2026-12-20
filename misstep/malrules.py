@@ -139,6 +139,31 @@ def _(n):
         return [num(0)]
     return []
 
+@rule(id="negative_base_squared", name="Squaring the minus sign too",
+      wrong="-3^2 = 9", right="The power applies only to the 3: -3^2 = -(3^2) = -9. Write (-3)^2 if you mean to square -3.",
+      maps_to=(), specificity=3)
+def _(n):
+    if n.op == "neg" and n.args[0].op == "pow":
+        a, e = n.args[0].args
+        return [mk("pow", mk("neg", a), e)]
+    return []
+
+
+@rule(id="like_terms_multiply_variable", name="Adding like terms multiplies the variable",
+      wrong="2x + 3x = 5x^2", right="Adding like terms adds the coefficients only: 2x + 3x = 5x.",
+      maps_to=(), specificity=3)
+def _(n):
+    def split(t):
+        if t.op == "mul" and t.args[0].op == "num":
+            return t.args[0].value, t.args[1]
+        return 1, t
+    if n.op == "add":
+        (c, x), (d, y) = split(n.args[0]), split(n.args[1])
+        if x == y and x.op in ("var", "pow"):
+            return [mk("mul", num(c + d), mk("pow", x, num(2)))]
+    return []
+
+
 # ------------------------------------------------------------------ radicals
 
 @rule(id="root_distributes_over_addition", name="Square root distributes over + and -",
@@ -386,6 +411,9 @@ for _id, _name, _wrong, _right, _table, _ign, _maps in [
     ("multiplication_before_division", "Doing all multiplications before divisions",
      "12 ÷ 4 × 4 = 12 ÷ 16", "× and ÷ have equal priority: work left to right.", MUL_BEFORE_DIV, False,
      ("order_of_operations.multiplication_before_division_always", "order_of_operations.pemdas_strictly_sequential")),
+    ("adding_before_multiplying", "Adding before multiplying",
+     "2 × 3 + 4 = 2 × 7", "× and ÷ come before + and -.", {"+": (3, False), "-": (3, False), "*": (2, False), "/": (2, False), "^": (4, True)}, False,
+     ()),
     ("ignoring_brackets", "Ignoring brackets",
      "57 ÷ (82 - 51) worked as 57 ÷ 82 - 51", "Brackets come first.", None, True,
      ("order_of_operations.ignore_parentheses",)),
@@ -394,6 +422,25 @@ for _id, _name, _wrong, _right, _table, _ign, _maps in [
                          table=_table or STANDARD, ignore_parens=_ign, maps_to=_maps, specificity=1))
 
 # ------------------------------------------------------------------ decimals (rewrite numbers)
+
+def _decimal_digits(v):
+    t = f"{float(v):.10f}".rstrip("0")
+    whole, _, frac = t.partition(".")
+    return int(whole), frac
+
+
+@rule(id="decimal_parts_added_as_whole_numbers", name="Adding the decimal parts as whole numbers",
+      wrong="0.5 + 0.25 = 0.30 (5 + 25 = 30)", right="Line up the decimal points: 0.5 is 0.50, so 0.50 + 0.25 = 0.75.",
+      maps_to=(), specificity=2)
+def _(n):
+    if n.op == "add" and n.args[0].op == "num" and n.args[1].op == "num":
+        (w1, f1), (w2, f2) = _decimal_digits(n.args[0].value), _decimal_digits(n.args[1].value)
+        if f1 and f2 and len(f1) != len(f2):
+            k = max(len(f1), len(f2))
+            return [num(sp.Rational(w1 + w2) + sp.Rational(int(f1) + int(f2), 10 ** k))]
+    return []
+
+
 
 RULES.append(Malrule(id="decimals_as_whole_numbers", name="Ignoring the decimal point",
                      wrong="50.2 × 10.9 worked as 502 × 109", right="Keep track of the decimal point; estimate first (50 × 11 ≈ 550).",

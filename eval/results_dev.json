@@ -1,6 +1,6 @@
 {
   "csv": "raw_data.csv",
-  "seconds": 4.8,
+  "seconds": 5.2,
   "summary": {
     "split": "dev",
     "rows_with_a_wrong_answer": 1490,
