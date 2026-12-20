@@ -37,7 +37,11 @@ def practice_like(problem: str, seed: int = 0) -> dict | None:
             if isinstance(obj, Relation):
                 from .diagnose import _solution_set
                 sol = _solution_set(obj)
-                ans = None if sol is None else str(sol).replace("**", "^")
+                if isinstance(sol, sp.FiniteSet) and len(sol) == 1:
+                    v = next(iter((to_sympy(obj.lhs) - to_sympy(obj.rhs)).free_symbols))
+                    ans = f"{v} = {next(iter(sol))}"
+                else:
+                    ans = None if sol is None else str(sol).replace("**", "^")
             else:
                 ans = pretty(to_sympy(obj))
             return {"problem": text, "answer": ans}
