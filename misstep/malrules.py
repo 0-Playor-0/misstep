@@ -374,6 +374,17 @@ def _(n):
     return []
 
 
+@rule(id="negative_times_bracket_sign", name="Not changing the second sign when multiplying out a minus",
+      wrong="6 - 2(x - 1) = 6 - 2x - 2", right="The minus multiplies every term: -2 × (-1) = +2, so 6 - 2(x - 1) = 6 - 2x + 2.",
+      maps_to=(), specificity=3)
+def _(n):
+    if n.op == "sub" and n.args[1].op == "mul" and n.args[1].args[1].op in ("add", "sub"):
+        a, (b, br) = n.args[0], n.args[1].args
+        c, d = br.args
+        return [mk(br.op, mk("sub", a, mk("mul", b, c)), mk("mul", b, d))]
+    return []
+
+
 @rule(id="cancel_terms_in_fraction", name="Cancelling a term instead of a factor",
       wrong="(a + b)/a = b, or (ax + b)/a = x + b", right="You can only cancel common factors, not terms: divide every term on top.",
       maps_to=(), specificity=2)
@@ -469,4 +480,22 @@ RELATION_RULES = [
             kind="relation", maps_to=("absolute_value.absolute_value_makes_positive",), specificity=3),
 ]
 
-BY_ID = {r.id: r for r in RULES + RELATION_RULES}
+ANSWER_CHECKS = [
+    Malrule(id="letter_has_value", name="A letter stands for its place in the alphabet", wrong="a = 1, b = 2, ...",
+            right="A letter is an unknown number; solve for it.", kind="answer", maps_to=("algebra.variable_letter_has_value",)),
+    Malrule(id="root_has_two_values", name="√ gives both + and - answers", wrong="√361 = ±19",
+            right="The √ symbol means the positive root only: √361 = 19.", kind="answer", maps_to=("radicals.square_root_equals_plus_minus",)),
+    Malrule(id="incomplete_factoring", name="Stopping before the factoring is complete",
+            wrong="A common number, a -1 or a difference of squares is left unfactored.",
+            right="Factor completely: take out common factors first, then check every bracket again.", kind="answer",
+            maps_to=("factoring.incomplete_factoring", "factoring.negative_one_factor_forgotten", "factoring.forget_gcf_first")),
+    Malrule(id="factoring_sign_error", name="Sign error in the factors", wrong="x² + 10x + 24 = (x - 4)(x - 6)",
+            right="Check the signs by expanding: the factors must multiply back to the original.", kind="answer",
+            maps_to=("factoring.sign_errors_in_factoring",)),
+    Malrule(id="dropped_solution", name="Keeping only one solution", wrong="x² = 9 gives x = 3 only",
+            right="x² = 9 has two solutions, x = 3 and x = -3.", kind="answer"),
+    Malrule(id="roots_sign_flipped", name="Reading the solutions straight from the brackets",
+            wrong="(x + 2)(x + 3) = 0 gives x = 2 or x = 3", right="x + 2 = 0 gives x = -2.", kind="answer"),
+]
+
+BY_ID = {r.id: r for r in RULES + RELATION_RULES + ANSWER_CHECKS}

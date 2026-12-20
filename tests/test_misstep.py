@@ -144,3 +144,29 @@ def test_line_splitter_finds_each_line():
     page[30:70, 20:200] = 0
     page[120:160, 20:150] = 0
     assert len(split_lines(Image.fromarray(page))) == 2
+
+
+@pytest.mark.parametrize("lines,first_wrong,rule", [
+    (["x^100 / x^98", "x^2"], None, None),
+    (["2x + 4 = 10", "2x = 6 =", "x = 7"], 1, None),
+    (["2(x+3)", "", "2x+3"], 2, "distribute_to_first_term_only"),
+    (["6 - 2(x - 1)", "6 - 2x - 2"], 1, "negative_times_bracket_sign"),
+    (["(x+2)(x+3) = 0", "x = 2 or x = 3"], 1, "roots_sign_flipped"),
+])
+def test_third_review_cases(lines, first_wrong, rule):
+    rep = check_solution(lines)
+    assert rep.first_wrong == first_wrong
+    if rule:
+        assert rep.diagnosis["matches"][0]["rule_id"] == rule
+
+
+def test_huge_powers_do_not_crash_the_api():
+    from fastapi.testclient import TestClient
+    from misstep.app import app
+    r = TestClient(app).post("/api/check_batch", json={"items": [{"id": "a", "lines": ["(x+1)^100", "(x+1)^100"]}]})
+    assert r.status_code == 200
+
+
+def test_library_lists_every_misconception():
+    from misstep.malrules import BY_ID
+    assert len(BY_ID) == 50

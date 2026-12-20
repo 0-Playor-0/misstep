@@ -141,6 +141,7 @@ def run(csv_path, out, split, limit=None):
             continue
         s["parsed"] += 1
         pl["parsed"] += 1
+        pl["top1"] += 0
         s["correct_answer_accepted"] += ok.step_ok
         s["wrong_answer_flagged"] += not bad.step_ok
         ids = [mm.rule_id for mm in bad.matches]
@@ -167,6 +168,12 @@ def run(csv_path, out, split, limit=None):
         "top1_precision_when_answered_pct": round(100 * s["top1"] / max(1, s["diagnosed"]), 1),
         "top1_pct_of_all_rows": round(100 * s["top1"] / max(1, s["rows"]), 1),
     }
+    lib = [v for k, v in per_label.items() if k in LABEL_TO_RULES]
+    lib_parsed = sum(v["parsed"] for v in lib)
+    lib_top1 = sum(v["top1"] for v in lib)
+    summary["in_library_parsed"] = lib_parsed
+    summary["in_library_top1"] = lib_top1
+    summary["in_library_top1_pct"] = round(100 * lib_top1 / max(1, lib_parsed), 1)
     res = {"csv": Path(csv_path).name, "seconds": round(time.time() - t0, 1), "summary": summary,
            "counts": dict(s), "per_label": {k: dict(v) for k, v in sorted(per_label.items())},
            "misdiagnosis_examples": misses}

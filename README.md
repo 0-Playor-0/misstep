@@ -11,7 +11,7 @@ previous line into *exactly* the line the student wrote.
 (x + 3)^2 - 2x
 x^2 + 9 - 2x        ✗  Exponent distributes over + and -
 x^2 - 2x + 9           applied to (x + 3)^2, the rule (a + b)^n = a^n + b^n
-                       gives x^2 + 9 - 2x, which matches your line 2.
+                       gives x^2 + 3^2 - 2x, which matches your line 2.
 ```
 
 ## Who it's for
@@ -24,7 +24,7 @@ Misstep is built to sit behind tools where the working already exists:
    (`POST /api/check_batch`) and get back the first wrong line and the
    misconception, for instant feedback or a teacher's class summary ("12
    students squared a bracket term by term"). The student types nothing new.
-2. **Handwritten working (experimental):** a photo of written working is
+2. **Handwritten working (experimental):** an image of written working is
    split into lines and read by a small handwriting model trained for this
    project, then checked. See "Reading handwriting" below for how well it
    works, which is the honest limit of this feature.
@@ -90,8 +90,8 @@ not invent a reason.
 
 ## What it covers
 
-48 misconceptions (43 rewrite rules in `misstep/malrules.py` and 5
-answer-level checks in `misstep/diagnose.py`) across absolute value,
+50 misconceptions (44 rewrite rules and 6 answer-level checks, all listed in
+`misstep/malrules.py` and by `GET /api/misconceptions`) across absolute value,
 exponents, radicals, fractions, negative numbers, like terms, order of
 operations, decimals, factoring, distribution, and linear equations and
 inequalities. Tick "Final answer must be fully factored" to also check that a
@@ -132,12 +132,12 @@ were frozen.
 | Test split | Result |
 |---|---|
 | Rows with a wrong answer | 3,501 |
-| Rows Misstep can read (no word problems or comparisons) | 1,127 (32%) |
+| Rows Misstep can read (no word problems or comparisons) | 1,134 (32%) |
 | Wrong answers flagged as wrong | 99.9% |
-| Correct answers accepted as correct | 94.9% |
-| Misconception named correctly (top 1), all readable rows | 52.6% |
-| Misconception named correctly, readable rows whose misconception is in the library | 67.8% (593 of 875) |
-| When Misstep names a misconception, it is the right one | 90.8% |
+| Correct answers accepted as correct | 94.4% |
+| Misconception named correctly (top 1), all readable rows | 52.1% |
+| Misconception named correctly, readable rows whose misconception is in the library | 67.0% (591 of 882) |
+| When Misstep names a misconception, it is the right one | 90.5% |
 | Misconception named correctly, as a share of all 3,501 rows | 16.9% |
 
 Limitations, honestly:
@@ -146,7 +146,7 @@ Limitations, honestly:
   collected from real students. Real working is messier.
 - **Word problems are out of scope.** Two thirds of the benchmark rows are
   word problems, comparisons or statistics questions that Misstep cannot read.
-- **False alarms.** 5.1% of the benchmark's correct answers are flagged as
+- **False alarms.** 5.6% of the benchmark's correct answers are flagged as
   wrong. In the dev split, the ones we looked at came from the benchmark
   rounding its own intermediate steps, and a few listed "correct" answers
   that don't check out (for example 28 - (-1) + (-1) given as 29).

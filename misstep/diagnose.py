@@ -314,6 +314,18 @@ def diagnose_step(prev: str, cur: str, subs: dict | None = None, final_factor: b
                 return Diagnosis(False, matches)
         except Exception:
             pass
+        # (x + 2)(x + 3) = 0 -> x = 2 or x = 3 : solutions with the signs flipped
+        try:
+            (pv, ps), (cv, cs) = prev_set, cur_set
+            if (isinstance(ps, sp.FiniteSet) and isinstance(cs, sp.FiniteSet) and len(ps) == len(cs) > 0
+                    and ps != cs and sp.FiniteSet(*[-v for v in ps]) == cs):
+                matches.insert(0, Match("roots_sign_flipped", "Reading the solutions straight from the brackets",
+                                        "(x + 2)(x + 3) = 0 gives x = 2 or x = 3",
+                                        "Each bracket is zero when x makes it zero: x + 2 = 0 gives x = -2.",
+                                        _txt(prev_obj) if isinstance(prev_obj, Relation) else "", _txt(cur_val) if isinstance(cur_val, Relation) else str(cur_val)))
+                return Diagnosis(False, matches)
+        except Exception:
+            pass
         # a variable read as its position in the alphabet (a = 1, b = 2 ...)
         if isinstance(cur_val, Relation) and cur_val.lhs.op == "var":
             v = cur_val.lhs.value.lower()
@@ -426,19 +438,36 @@ class StepReport:
 
 
 def check_solution(lines: list[str], subs: dict | None = None, final_factor: bool = False) -> StepReport:
-    """lines[0] is the problem; each later line is the student's next step."""
-    lines = [l for l in (x.strip() for x in lines) if l]
+    """lines[0] is the problem; each later line is the student's next step.
+
+    Blank lines are skipped but line numbers always refer to the input as given.
+    An unreadable line stops the check there, so no later step is passed unchecked.
+    """
+    lines = [x.strip() for x in lines]
+    idx = [i for i, l in enumerate(lines) if l]
     errors = {}
-    for i, l in enumerate(lines):
+    for i in idx:
+        l = lines[i]
         try:
-            obj = parse_line(l) if re.search(r"[=<>≤≥]", l) else parse_line(l.replace("±", ""))
-        except (ParseError, Exception) as e:
+            parse_line(l) if re.search(r"[=<>≤≥]", l) else parse_line(l.replace("±", ""))
+        except Exception as e:
             if not _NO_REAL_WORDS.search(l):
                 errors[i] = str(e)
-    for i in range(1, len(lines)):
-        if i in errors or (i - 1) in errors:
-            continue
-        d = diagnose_step(lines[i - 1], lines[i], subs, final_factor=final_factor and i == len(lines) - 1)
+    last = idx[-1] if idx else None
+    for k in range(1, len(idx)):
+        prev_i, i = idx[k - 1], idx[k]
+        stop = next((j for j in (prev_i, i) if j in errors), None)
+        if stop is not None:
+            note = f"Line {stop + 1} couldn't be read, so the steps after it weren't checked."
+            return StepReport(lines, stop, {"step_ok": False, "note": note, "matches": []}, errors)
+        try:
+            d = diagnose_step(lines[prev_i], lines[i], subs, final_factor=final_factor and i == last)
+        except Exception as e:
+            errors[i] = f"couldn't check this step: {e}"
+            note = f"Line {i + 1} couldn't be checked ({e}), so the steps after it weren't checked."
+            return StepReport(lines, i, {"step_ok": False, "note": note, "matches": []}, errors)
         if not d.step_ok:
             return StepReport(lines, i, d.to_dict(), errors)
+    if idx and idx[0] in errors:
+        return StepReport(lines, idx[0], {"step_ok": False, "note": f"Line {idx[0] + 1} couldn't be read.", "matches": []}, errors)
     return StepReport(lines, None, None, errors)

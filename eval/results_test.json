@@ -1,29 +1,32 @@
 {
   "csv": "raw_data.csv",
-  "seconds": 9.2,
+  "seconds": 7.3,
   "summary": {
     "split": "test",
     "rows_with_a_wrong_answer": 3501,
-    "parsed": 1127,
+    "parsed": 1134,
     "wrong_answer_flagged_pct": 99.9,
-    "correct_answer_accepted_pct": 94.9,
-    "diagnosis_top1_pct_of_parsed": 52.6,
-    "diagnosis_any_pct_of_parsed": 52.8,
-    "answered_pct_of_parsed": 57.9,
-    "top1_precision_when_answered_pct": 90.8,
-    "top1_pct_of_all_rows": 16.9
+    "correct_answer_accepted_pct": 94.4,
+    "diagnosis_top1_pct_of_parsed": 52.1,
+    "diagnosis_any_pct_of_parsed": 52.5,
+    "answered_pct_of_parsed": 57.6,
+    "top1_precision_when_answered_pct": 90.5,
+    "top1_pct_of_all_rows": 16.9,
+    "in_library_parsed": 882,
+    "in_library_top1": 591,
+    "in_library_top1_pct": 67.0
   },
   "counts": {
     "rows": 3501,
     "rows_misconception_in_library": 1680,
-    "parsed": 1127,
+    "parsed": 1134,
     "correct_answer_accepted": 1070,
-    "wrong_answer_flagged": 1126,
+    "wrong_answer_flagged": 1133,
     "diagnosed": 653,
-    "top1": 593,
+    "top1": 591,
     "any": 595,
     "out_of_scope_text": 2330,
-    "parse_failed": 44
+    "parse_failed": 37
   },
   "per_label": {
     "absolute_value.absolute_value_distributes": {
@@ -54,7 +57,7 @@
     "algebra.change_side_change_sign": {
       "rows": 7,
       "parsed": 4,
-      "top1": 3,
+      "top1": 1,
       "abstain": 1,
       "out_of_scope_text": 3
     },
@@ -417,10 +420,9 @@
     },
     "order_of_operations.strict_left_to_right": {
       "rows": 36,
-      "parsed": 24,
+      "parsed": 31,
       "top1": 18,
-      "abstain": 6,
-      "failed": 7,
+      "abstain": 13,
       "out_of_scope_text": 5
     },
     "percentages.add_percentages_directly": {

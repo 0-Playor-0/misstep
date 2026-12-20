@@ -44,8 +44,16 @@ def practice_like(problem: str, seed: int = 0) -> dict | None:
                 v, sset = sol if sol else (None, None)
                 if v is not None and isinstance(sset, sp.FiniteSet) and len(sset) >= 1:
                     ans = " or ".join(f"{v} = {x}" for x in sset)
+                elif v is not None and isinstance(sset, sp.Interval):
+                    lo, hi = sset.start, sset.end
+                    if lo == -sp.oo:
+                        ans = f"{v} {'<' if sset.right_open else '<='} {hi}"
+                    elif hi == sp.oo:
+                        ans = f"{v} {'>' if sset.left_open else '>='} {lo}"
+                    else:
+                        ans = f"{lo} {'<' if sset.left_open else '<='} {v} {'<' if sset.right_open else '<='} {hi}"
                 elif v is not None and sset is not None:
-                    ans = f"{v} in {sset}".replace("**", "^")
+                    ans = None
                 else:
                     ans = None
             else:
