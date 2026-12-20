@@ -36,6 +36,8 @@ def _close(a, b, places: int) -> bool:
     try:
         if a == NO_REAL or b == NO_REAL:
             return a == b
+        if not isinstance(a, sp.Basic) or not isinstance(b, sp.Basic):
+            return False          # e.g. an expression compared with an equation
         if (a.free_symbols or b.free_symbols):
             d = sp.simplify(sp.expand(a - b))
             if d == 0:

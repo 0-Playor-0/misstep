@@ -111,3 +111,36 @@ def test_practice_answer_for_equation_reads_cleanly():
     from misstep.practice import practice_like
     p = practice_like("2x + 5 = 11")
     assert p["answer"].startswith("x = ")
+
+
+def test_batch_api_for_platforms():
+    from fastapi.testclient import TestClient
+    from misstep.app import app
+    c = TestClient(app)
+    r = c.post("/api/check_batch", json={"items": [
+        {"id": "s1", "lines": ["(x + 3)^2", "x^2 + 9"]},
+        {"id": "s2", "lines": ["2(x + 3)", "2x + 6"]},
+    ]}).json()["results"]
+    assert r[0]["first_wrong_line"] == 1 and r[0]["misconception"] == "exponent_distributes_over_addition"
+    assert r[1]["first_wrong_line"] is None
+
+
+def test_expression_followed_by_equation_does_not_crash():
+    rep = check_solution(["(x + 3)^2", "x = 2"])
+    assert rep.first_wrong == 1
+
+
+def test_latex_from_the_handwriting_reader_converts():
+    from misstep.handwriting import latex_to_text
+    assert latex_to_text(r"\frac{x^{2}}{4}+\sqrt{9}=1") == "(x^2)/(4)+√(9)=1"
+    assert latex_to_text(r"(x+3)^{2}-2x") == "(x+3)^2-2x"
+
+
+def test_line_splitter_finds_each_line():
+    import numpy as np
+    from PIL import Image
+    from misstep.handwriting import split_lines
+    page = np.full((200, 300), 255, np.uint8)
+    page[30:70, 20:200] = 0
+    page[120:160, 20:150] = 0
+    assert len(split_lines(Image.fromarray(page))) == 2

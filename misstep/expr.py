@@ -296,6 +296,8 @@ def to_sympy(n: Node):
             raise ZeroDivisionError
         return x / y
     if op == "pow":
+        if y.is_number and abs(y) > 60:
+            raise ValueError("exponent too large to check")
         return x ** y
     raise ValueError(op)
 

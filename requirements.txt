@@ -4,3 +4,4 @@ uvicorn>=0.29
 pydantic>=2
 httpx
 pytest
+python-multipart

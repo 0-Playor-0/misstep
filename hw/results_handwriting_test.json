@@ -1,0 +1,135 @@
+{
+ "test_inks": 839,
+ "line_exact_pct": 31.3,
+ "line_same_maths_pct": 33.7,
+ "pages": 150,
+ "pages_lines_split_correctly_pct": 90.0,
+ "pages_every_line_read_correctly_pct": 5.3,
+ "examples": [
+  {
+   "label": "\\sqrt{16-x^{2}}",
+   "pred": "\\sqrt { 1 6 - x ^ { 2 } }",
+   "ok": true
+  },
+  {
+   "label": "t=\\pm\\frac{1}{1,3}",
+   "pred": "t = \\pm \\frac { 1 } { 1 , 3 }",
+   "ok": true
+  },
+  {
+   "label": "h=\\frac{6r^{2}}{r^{2}-9}",
+   "pred": "h = \\frac { 6 r ^ { 2 } } { r ^ { 2 } } - q }",
+   "ok": false
+  },
+  {
+   "label": "0-(-1)=1",
+   "pred": "0 - ( - 1 ) = 1",
+   "ok": true
+  },
+  {
+   "label": "\\pm\\frac{1,2}{1,3}",
+   "pred": "\\frac { t } { 1 , \\frac { 1 } { 1 , 2 } }",
+   "ok": false
+  },
+  {
+   "label": "2^{n}sin\\frac{x}{2^{n}}",
+   "pred": "2 ^ { n } / 3 4 6 4 \\frac { 2 } { 2 }",
+   "ok": false
+  },
+  {
+   "label": "\\sqrt{1}\\sqrt{1}=\\sqrt{-1}\\sqrt{-1}",
+   "pred": "\\sqrt { 1 } \\sqrt { 1 } = - \\sqrt { - 1 } \\sqrt { - 1 }",
+   "ok": false
+  },
+  {
+   "label": "(1,2,3,...,n)",
+   "pred": "( 1 , 2 , . . . , n )",
+   "ok": false
+  },
+  {
+   "label": "|\\frac{q}{p}|=1",
+   "pred": "| \\frac { q } { p } | = 1 - 1",
+   "ok": false
+  },
+  {
+   "label": "1+t=625t^{2}",
+   "pred": "1 + t = 6 2 ^ { 2 }",
+   "ok": false
+  },
+  {
+   "label": "1/e^{z}=e^{-z}",
+   "pred": "1 / e ^ { z } = e ^ { - z }",
+   "ok": true
+  },
+  {
+   "label": "(e^{iax}-e^{-iax})/(2i)",
+   "pred": "( e ^ { i x } - i x ) / ( 2 )",
+   "ok": false
+  },
+  {
+   "label": "n-(p+q)",
+   "pred": "n - ( p + q )",
+   "ok": true
+  },
+  {
+   "label": "\\sqrt{x}=-1",
+   "pred": "\\sqrt { x } = - 1",
+   "ok": true
+  },
+  {
+   "label": "f(x)=\\frac{b-x}{1+cx}",
+   "pred": "f ( x ) = \\frac { b - x } { 1 + c x }",
+   "ok": true
+  },
+  {
+   "label": "4^{n}+2^{n+1}-1",
+   "pred": "4 ^ { n } + 2 ^ { n } - 1",
+   "ok": false
+  },
+  {
+   "label": "2^{2}+2+1-1",
+   "pred": "2 ^ { 2 } + 1 = 1",
+   "ok": false
+  },
+  {
+   "label": "a|c.)",
+   "pred": "a ^ { 1 } \\cdot ( . )",
+   "ok": false
+  },
+  {
+   "label": "1^{1/2}=-1",
+   "pred": "i ^ { 1 } = - 1",
+   "ok": false
+  },
+  {
+   "label": "\\sqrt{1},\\sqrt{2},\\sqrt{3},\\sqrt{4},\\sqrt{5}",
+   "pred": "\\sqrt { 1 } , \\sqrt { 2 } , \\sqrt { 5 } , \\sqrt { 5 }",
+   "ok": false
+  },
+  {
+   "label": "-1^{n}",
+   "pred": "- 1 ^ { n }",
+   "ok": true
+  },
+  {
+   "label": "-\\frac{18}{y}=-\\frac{18}{8}=-\\frac{9}{4}",
+   "pred": "- \\frac { 1 8 } { y } = - \\frac { 1 8 } { 8 } = - \\frac { 4 } { 4 }",
+   "ok": false
+  },
+  {
+   "label": "1+6(\\frac{1}{2}n(n-1))",
+   "pred": "1 + 6 ( \\frac { 1 } { 2 } n ( n - 1 ) ) )",
+   "ok": false
+  },
+  {
+   "label": "2^{2}+2+1-1",
+   "pred": "2 ^ { 2 } + 2 + 1 - 1 - 1 - 1 - 1 . 1 - 1 - 1 - 1 .",
+   "ok": false
+  },
+  {
+   "label": "0<sinx<x",
+   "pred": "0 < j < x < x",
+   "ok": false
+  }
+ ]
+}

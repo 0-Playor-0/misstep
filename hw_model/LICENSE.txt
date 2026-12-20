@@ -1,0 +1,5 @@
+The model weights in this folder (model_best.pt) were trained on the MathWriting
+dataset (Google, https://arxiv.org/abs/2404.10690), licensed CC BY-NC-SA 4.0.
+The weights are shared under CC BY-NC-SA 4.0 (Attribution-NonCommercial-ShareAlike 4.0
+International): https://creativecommons.org/licenses/by-nc-sa/4.0/
+The code in model_def.py is MIT licensed, like the rest of the repository.

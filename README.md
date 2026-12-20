@@ -1,6 +1,6 @@
 # Misstep
 
-**Find the step where your maths went wrong, and the exact misconception behind it.**
+**A checking engine that finds the step where a student's maths went wrong, and the exact misconception behind it.**
 
 Students who get an algebra problem wrong usually see only a red cross on the
 final answer. Misstep reads the working line by line, finds the first step that
@@ -11,8 +11,54 @@ previous line into *exactly* the line the student wrote.
 (x + 3)^2 - 2x
 x^2 + 9 - 2x        ✗  Exponent distributes over + and -
 x^2 - 2x + 9           applied to (x + 3)^2, the rule (a + b)^n = a^n + b^n
-                       gives x^2 + 9 - 2x, which is exactly your line 2.
+                       gives x^2 + 9 - 2x, which matches your line 2.
 ```
+
+## Who it's for
+
+Few students will type several lines of algebra just to get feedback. So
+Misstep is built to sit behind tools where the working already exists:
+
+1. **Homework and practice platforms** that already ask for step-by-step
+   answers send each student's working to Misstep in the background
+   (`POST /api/check_batch`) and get back the first wrong line and the
+   misconception, for instant feedback or a teacher's class summary ("12
+   students squared a bracket term by term"). The student types nothing new.
+2. **Handwritten working (experimental):** a photo of written working is
+   split into lines and read by a small handwriting model trained for this
+   project, then checked. See "Reading handwriting" below for how well it
+   works, which is the honest limit of this feature.
+3. **A web page** where a student or tutor can paste working directly.
+
+## Reading handwriting (experimental)
+
+An off-the-shelf open maths OCR model (pix2tex/LaTeX-OCR, MIT) read **1 of
+100** real handwritten expressions correctly in our test, because it was
+trained on printed formulas. So we trained our own small reader for this
+project:
+
+- **Model:** a CNN encoder with 2D positional encoding and a 3-layer
+  Transformer decoder (3.8 M parameters), trained from scratch on a 4-core CPU
+  for 2.6 hours (`hw/train.py`).
+- **Data:** Google's MathWriting dataset (CC BY-NC-SA 4.0), restricted to
+  school-algebra symbols: 46,390 human-written and 46,465 synthetic training
+  inks. The model was chosen on the validation split.
+- **Test:** the 839 human-written MathWriting test inks in that symbol set,
+  run once with the chosen model.
+
+| Test (839 unseen human-written expressions) | Result |
+|---|---|
+| Read exactly right | 31.3% |
+| Read as the same maths (equal expression or same solutions) | 33.7% |
+| Pages of 2-4 lines split into the right number of lines | 90.0% |
+| Pages where every line was read right | 5.3% |
+
+That is not good enough to check working without a human look, so the web
+page shows what it read and asks the student to fix any line before checking.
+These inks were written with a digital pen or finger and drawn as images; we
+have **not** tested camera photos of paper, which will likely do worse.
+The model weights in `hw_model/` are trained on CC BY-NC-SA 4.0 data and are
+shared under the same licence (non-commercial, share-alike).
 
 ## Why not just ask a chatbot?
 
@@ -128,10 +174,27 @@ python eval/run_malrulelib.py --csv /tmp/malrulelib/data/raw_data.csv --split te
 No MalruleLib code or data is included in this repository; the script only
 reads the CSV. MalruleLib is under its own non-commercial licence.
 
+## API for platforms
+
+```bash
+curl -s localhost:8000/api/check_batch -H 'Content-Type: application/json' -d '{
+  "items": [
+    {"id": "student-17", "lines": ["(x + 3)^2", "x^2 + 9"]},
+    {"id": "student-18", "lines": ["2(x + 3)", "2x + 6"]}
+  ]}'
+# {"results": [
+#   {"id": "student-17", "first_wrong_line": 1, "misconception": "exponent_distributes_over_addition", ...},
+#   {"id": "student-18", "first_wrong_line": null, "misconception": null, ...}]}
+```
+
+`POST /api/check` returns the full explanation and a practice problem for one
+piece of working; `GET /api/misconceptions` lists the library.
+
 ## Run it
 
 ```bash
 pip install -r requirements.txt
+pip install -r requirements-handwriting.txt   # optional, for photo input
 uvicorn misstep.app:app --port 8000
 # open http://localhost:8000
 python -m pytest -q
@@ -142,10 +205,14 @@ working never leaves their machine.
 
 ## How it was built
 
-Built during ForgeHacks December 2026 with Claude (Anthropic) as an AI coding
-assistant, as the ForgeHacks rules allow. The project itself uses symbolic AI
-(search over executable student models); it makes no LLM calls.
+Built from 20 December 2026 with Claude (Anthropic) as an AI coding assistant,
+which the ForgeHacks rules allow. Misstep is entered in ForgeHacks December 2026
+and in Arbiter Hacks V1. The checking engine is symbolic AI (search over
+executable student models); the handwriting reader is a neural network we
+trained. It makes no LLM calls.
 
 ## Licence
 
-MIT for the code in this repository. See `LICENSE`.
+MIT for the code in this repository (see `LICENSE`). The handwriting model
+weights in `hw_model/` are CC BY-NC-SA 4.0, because they were trained on
+MathWriting data (Google, CC BY-NC-SA 4.0).

@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI
+import io
+
+from fastapi import FastAPI, File, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -33,6 +35,43 @@ def check(work: Work):
     if rep.first_wrong is not None and rep.diagnosis and rep.diagnosis["matches"]:
         out["practice"] = practice_like(rep.lines[rep.first_wrong - 1])
     return out
+
+
+class BatchItem(BaseModel):
+    id: str
+    lines: list[str]
+    final_answer_check_factoring: bool = False
+
+
+class Batch(BaseModel):
+    items: list[BatchItem]
+
+
+@app.post("/api/check_batch")
+def check_batch(batch: Batch):
+    """For homework platforms: check many students' typed working in one call."""
+    out = []
+    for it in batch.items[:500]:
+        rep = check_solution(it.lines, final_factor=it.final_answer_check_factoring)
+        top = (rep.diagnosis or {}).get("matches") or []
+        out.append({"id": it.id, "first_wrong_line": rep.first_wrong,
+                    "misconception": top[0]["rule_id"] if top else None,
+                    "name": top[0]["name"] if top else None,
+                    "unreadable_lines": sorted(rep.parse_errors)})
+    return {"results": out}
+
+
+@app.post("/api/read_image")
+async def read_image(file: UploadFile = File(...)):
+    """Experimental: handwritten working (photo) -> lines of text, then checked."""
+    try:
+        from PIL import Image
+        from .handwriting import read_working
+    except Exception as e:  # torch or the model file not installed
+        return {"error": f"Handwriting reading is not installed: {e}"}
+    img = Image.open(io.BytesIO(await file.read()))
+    lines = read_working(img)
+    return {"lines": lines}
 
 
 @app.get("/api/misconceptions")

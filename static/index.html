@@ -44,6 +44,7 @@
       <textarea id="work" spellcheck="false"></textarea>
       <div class="row">
         <button class="primary" id="go">Check my steps</button>
+        <label style="font-weight:400;display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer">Photo of working (experimental)<input type="file" id="photo" accept="image/*" style="display:none"></label>
         <label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" id="ff"> Final answer must be fully factored</label>
         <select id="ex" aria-label="Examples">
           <option value="">Try an example…</option>
@@ -76,6 +77,17 @@ ex.onchange = () => { if (ex.value) { work.value = EXAMPLES[ex.value]; run(); } 
 const work = document.getElementById('work');
 work.value = EXAMPLES["Expanding a bracket squared"];
 document.getElementById('go').onclick = run;
+document.getElementById('photo').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('file', f);
+  document.getElementById('out').innerHTML = '<div class="card">Reading your handwriting…</div>';
+  const r = await (await fetch('/api/read_image', {method:'POST', body: fd})).json();
+  if (r.error || !r.lines.length) { document.getElementById('out').innerHTML = `<div class="card">${esc(r.error || 'No writing found in the photo.')}</div>`; return; }
+  work.value = r.lines.map(l => l.text).join('\n');
+  document.getElementById('out').innerHTML = '';
+  await run();
+  document.getElementById('out').insertAdjacentHTML('afterbegin', '<div class="alt">Read from your photo. Check the lines on the left match what you wrote, and fix any that don\'t.</div>');
+};
 function esc(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 async function run() {
   const lines = work.value.split('\n');
