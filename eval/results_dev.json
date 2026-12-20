@@ -1,0 +1,608 @@
+{
+  "csv": "raw_data.csv",
+  "seconds": 4.8,
+  "summary": {
+    "split": "dev",
+    "rows_with_a_wrong_answer": 1490,
+    "parsed": 467,
+    "wrong_answer_flagged_pct": 99.8,
+    "correct_answer_accepted_pct": 96.8,
+    "diagnosis_top1_pct_of_parsed": 49.9,
+    "diagnosis_any_pct_of_parsed": 49.9,
+    "answered_pct_of_parsed": 56.3,
+    "top1_precision_when_answered_pct": 88.6,
+    "top1_pct_of_all_rows": 15.6
+  },
+  "counts": {
+    "rows": 1490,
+    "rows_misconception_in_library": 698,
+    "parsed": 467,
+    "correct_answer_accepted": 452,
+    "wrong_answer_flagged": 466,
+    "diagnosed": 263,
+    "top1": 233,
+    "any": 233,
+    "out_of_scope_text": 998,
+    "parse_failed": 25
+  },
+  "per_label": {
+    "absolute_value.absolute_value_distributes": {
+      "rows": 14,
+      "parsed": 12,
+      "top1": 12,
+      "abstain": 0,
+      "out_of_scope_text": 2
+    },
+    "absolute_value.absolute_value_makes_positive": {
+      "rows": 21,
+      "parsed": 18,
+      "top1": 14,
+      "abstain": 4,
+      "out_of_scope_text": 3
+    },
+    "absolute_value.inequality_direction_confusion": {
+      "rows": 6,
+      "failed": 6
+    },
+    "algebra.cancel_across_equals": {
+      "rows": 17,
+      "parsed": 11,
+      "top1": 5,
+      "abstain": 6,
+      "out_of_scope_text": 6
+    },
+    "algebra.change_side_change_sign": {
+      "rows": 3,
+      "parsed": 3,
+      "top1": 2,
+      "abstain": 1
+    },
+    "algebra.distribute_over_non_distributive": {
+      "rows": 14,
+      "parsed": 12,
+      "top1": 10,
+      "abstain": 2,
+      "out_of_scope_text": 2
+    },
+    "algebra.divide_one_term_only": {
+      "rows": 4,
+      "parsed": 4,
+      "top1": 4,
+      "abstain": 0
+    },
+    "algebra.forget_negative_division": {
+      "rows": 4,
+      "parsed": 3,
+      "top1": 3,
+      "abstain": 0,
+      "out_of_scope_text": 1
+    },
+    "algebra.variable_letter_has_value": {
+      "rows": 13,
+      "parsed": 10,
+      "top1": 6,
+      "abstain": 4,
+      "out_of_scope_text": 3
+    },
+    "decimals.ignore_decimal_point": {
+      "rows": 16,
+      "parsed": 8,
+      "top1": 4,
+      "abstain": 4,
+      "out_of_scope_text": 8
+    },
+    "decimals.longer_is_larger": {
+      "rows": 21,
+      "out_of_scope_text": 21
+    },
+    "decimals.right_align_decimals": {
+      "rows": 21,
+      "parsed": 9,
+      "top1": 0,
+      "abstain": 9,
+      "out_of_scope_text": 12
+    },
+    "decimals.shorter_is_larger": {
+      "rows": 18,
+      "out_of_scope_text": 18
+    },
+    "decimals.whole_number_thinking": {
+      "rows": 15,
+      "parsed": 7,
+      "top1": 7,
+      "abstain": 0,
+      "out_of_scope_text": 8
+    },
+    "exponents.add_exponents_for_power_of_power": {
+      "rows": 21,
+      "parsed": 12,
+      "top1": 8,
+      "abstain": 4,
+      "out_of_scope_text": 9
+    },
+    "exponents.distribute_exponent_over_addition": {
+      "rows": 3,
+      "parsed": 3,
+      "top1": 3,
+      "abstain": 0
+    },
+    "exponents.forget_exponent_on_coefficient": {
+      "rows": 20,
+      "parsed": 14,
+      "top1": 10,
+      "abstain": 4,
+      "out_of_scope_text": 6
+    },
+    "exponents.multiply_base_by_exponent": {
+      "rows": 4,
+      "parsed": 2,
+      "top1": 2,
+      "abstain": 0,
+      "out_of_scope_text": 2
+    },
+    "exponents.multiply_exponents_when_multiplying_powers": {
+      "rows": 15,
+      "parsed": 8,
+      "top1": 5,
+      "abstain": 3,
+      "out_of_scope_text": 7
+    },
+    "exponents.negative_exponent_makes_negative": {
+      "rows": 16,
+      "parsed": 9,
+      "top1": 9,
+      "abstain": 0,
+      "out_of_scope_text": 7
+    },
+    "exponents.zero_exponent_equals_zero": {
+      "rows": 12,
+      "parsed": 7,
+      "top1": 6,
+      "abstain": 1,
+      "out_of_scope_text": 5
+    },
+    "factoring.forget_gcf_first": {
+      "rows": 4,
+      "parsed": 4,
+      "top1": 4,
+      "abstain": 0
+    },
+    "factoring.incomplete_factoring": {
+      "rows": 18,
+      "parsed": 16,
+      "top1": 16,
+      "abstain": 0,
+      "out_of_scope_text": 2
+    },
+    "factoring.negative_one_factor_forgotten": {
+      "rows": 21,
+      "parsed": 13,
+      "top1": 13,
+      "abstain": 0,
+      "out_of_scope_text": 8
+    },
+    "factoring.sign_errors_in_factoring": {
+      "rows": 3,
+      "parsed": 3,
+      "top1": 2,
+      "abstain": 1
+    },
+    "factoring.sum_of_squares_factors": {
+      "rows": 12,
+      "parsed": 8,
+      "top1": 4,
+      "abstain": 4,
+      "out_of_scope_text": 4
+    },
+    "fractions.add_numerators_denominators": {
+      "rows": 4,
+      "parsed": 2,
+      "top1": 2,
+      "abstain": 0,
+      "out_of_scope_text": 1,
+      "failed": 1
+    },
+    "fractions.common_denominator_numerator": {
+      "rows": 21,
+      "parsed": 7,
+      "top1": 3,
+      "abstain": 4,
+      "out_of_scope_text": 14
+    },
+    "fractions.denominator_comparison_error": {
+      "rows": 24,
+      "out_of_scope_text": 24
+    },
+    "fractions.ignore_denominators": {
+      "rows": 2,
+      "parsed": 1,
+      "top1": 0,
+      "abstain": 1,
+      "out_of_scope_text": 1
+    },
+    "fractions.keep_common_denominator_for_multiplication": {
+      "rows": 22,
+      "parsed": 11,
+      "top1": 8,
+      "abstain": 3,
+      "out_of_scope_text": 11
+    },
+    "fractions.multiply_across_for_division": {
+      "rows": 20,
+      "parsed": 8,
+      "top1": 1,
+      "abstain": 6,
+      "out_of_scope_text": 12
+    },
+    "fractions.multiply_rule_for_addition": {
+      "rows": 4,
+      "out_of_scope_text": 1,
+      "failed": 3
+    },
+    "fractions.natural_number_bias_numerator_only": {
+      "rows": 24,
+      "out_of_scope_text": 24
+    },
+    "fractions.subtract_across": {
+      "rows": 19,
+      "parsed": 5,
+      "top1": 2,
+      "abstain": 3,
+      "out_of_scope_text": 14
+    },
+    "functions.function_distributive_property": {
+      "rows": 4,
+      "out_of_scope_text": 4
+    },
+    "functions.function_notation_is_multiplication": {
+      "rows": 6,
+      "out_of_scope_text": 6
+    },
+    "functions.same_input_different_outputs_ok": {
+      "rows": 14,
+      "out_of_scope_text": 14
+    },
+    "functions.scalar_multiplication_inside_or_outside_same": {
+      "rows": 15,
+      "out_of_scope_text": 15
+    },
+    "geometry.count_net_perimeter_as_surface_area": {
+      "rows": 16,
+      "out_of_scope_text": 16
+    },
+    "geometry.same_area_same_perimeter": {
+      "rows": 6,
+      "out_of_scope_text": 6
+    },
+    "geometry.same_perimeter_same_area": {
+      "rows": 3,
+      "out_of_scope_text": 3
+    },
+    "geometry.volume_formula_for_surface_area": {
+      "rows": 16,
+      "out_of_scope_text": 16
+    },
+    "graphing.ignore_coordinate_signs": {
+      "rows": 7,
+      "out_of_scope_text": 7
+    },
+    "graphing.reverse_coordinate_order": {
+      "rows": 4,
+      "out_of_scope_text": 4
+    },
+    "linear_equations.confuse_slope_and_intercept_roles": {
+      "rows": 11,
+      "out_of_scope_text": 11
+    },
+    "linear_equations.slope_direction_confusion": {
+      "rows": 18,
+      "out_of_scope_text": 18
+    },
+    "linear_equations.slope_is_delta_x_over_delta_y": {
+      "rows": 16,
+      "out_of_scope_text": 16
+    },
+    "linear_equations.y_intercept_always_positive": {
+      "rows": 15,
+      "out_of_scope_text": 15
+    },
+    "measurement.inverted_conversion_factor": {
+      "rows": 4,
+      "out_of_scope_text": 4
+    },
+    "measurement.wrong_conversion_factor": {
+      "rows": 3,
+      "out_of_scope_text": 3
+    },
+    "multiplication_division.alignment_error_in_multi_digit": {
+      "rows": 31,
+      "parsed": 12,
+      "top1": 0,
+      "abstain": 12,
+      "out_of_scope_text": 19
+    },
+    "multiplication_division.divide_larger_by_smaller_always": {
+      "rows": 23,
+      "parsed": 3,
+      "top1": 3,
+      "abstain": 0,
+      "out_of_scope_text": 20
+    },
+    "multiplication_division.division_makes_smaller": {
+      "rows": 33,
+      "parsed": 7,
+      "top1": 4,
+      "abstain": 0,
+      "out_of_scope_text": 26
+    },
+    "multiplication_division.forget_to_add_carried_number": {
+      "rows": 30,
+      "parsed": 10,
+      "top1": 0,
+      "abstain": 10,
+      "out_of_scope_text": 20
+    },
+    "multiplication_division.multiplication_makes_bigger": {
+      "rows": 17,
+      "parsed": 2,
+      "top1": 1,
+      "abstain": 1,
+      "out_of_scope_text": 15
+    },
+    "negative_numbers.larger_absolute_value_always_wins": {
+      "rows": 2,
+      "parsed": 1,
+      "top1": 0,
+      "abstain": 0,
+      "out_of_scope_text": 1
+    },
+    "negative_numbers.multiplication_rule_for_addition": {
+      "rows": 22,
+      "parsed": 11,
+      "top1": 6,
+      "abstain": 0,
+      "out_of_scope_text": 11
+    },
+    "negative_numbers.negative_swaps_operation": {
+      "rows": 16,
+      "parsed": 7,
+      "top1": 2,
+      "abstain": 2,
+      "out_of_scope_text": 9
+    },
+    "negative_numbers.negative_times_negative_negative": {
+      "rows": 21,
+      "parsed": 6,
+      "top1": 2,
+      "abstain": 0,
+      "out_of_scope_text": 15
+    },
+    "negative_numbers.two_negatives_always_positive": {
+      "rows": 24,
+      "parsed": 13,
+      "top1": 2,
+      "abstain": 5,
+      "out_of_scope_text": 11
+    },
+    "order_of_operations.addition_before_subtraction_always": {
+      "rows": 18,
+      "parsed": 3,
+      "top1": 3,
+      "abstain": 0,
+      "out_of_scope_text": 15
+    },
+    "order_of_operations.ignore_parentheses": {
+      "rows": 16,
+      "parsed": 12,
+      "top1": 5,
+      "abstain": 7,
+      "out_of_scope_text": 4
+    },
+    "order_of_operations.multiplication_before_division_always": {
+      "rows": 14,
+      "parsed": 4,
+      "top1": 2,
+      "abstain": 2,
+      "out_of_scope_text": 7,
+      "failed": 3
+    },
+    "order_of_operations.pemdas_strictly_sequential": {
+      "rows": 13,
+      "parsed": 13,
+      "top1": 7,
+      "abstain": 0
+    },
+    "order_of_operations.strict_left_to_right": {
+      "rows": 14,
+      "failed": 2,
+      "parsed": 7,
+      "top1": 3,
+      "abstain": 4,
+      "out_of_scope_text": 5
+    },
+    "percentages.add_percentages_directly": {
+      "rows": 4,
+      "out_of_scope_text": 4
+    },
+    "percentages.percent_equals_decimal": {
+      "rows": 15,
+      "out_of_scope_text": 11,
+      "failed": 4
+    },
+    "percentages.percentage_as_index": {
+      "rows": 13,
+      "failed": 6,
+      "out_of_scope_text": 7
+    },
+    "percentages.reverse_percentage_error": {
+      "rows": 12,
+      "out_of_scope_text": 12
+    },
+    "radicals.add_under_common_root": {
+      "rows": 31,
+      "parsed": 15,
+      "top1": 5,
+      "abstain": 10,
+      "out_of_scope_text": 16
+    },
+    "radicals.distribute_square_root_over_addition": {
+      "rows": 19,
+      "parsed": 10,
+      "top1": 10,
+      "abstain": 0,
+      "out_of_scope_text": 9
+    },
+    "radicals.negative_outside_same_as_inside": {
+      "rows": 16,
+      "parsed": 7,
+      "top1": 7,
+      "abstain": 0,
+      "out_of_scope_text": 9
+    },
+    "radicals.square_root_equals_plus_minus": {
+      "rows": 20,
+      "parsed": 10,
+      "top1": 0,
+      "abstain": 10,
+      "out_of_scope_text": 10
+    },
+    "radicals.square_root_is_divide_by_two": {
+      "rows": 17,
+      "parsed": 7,
+      "top1": 6,
+      "abstain": 0,
+      "out_of_scope_text": 10
+    },
+    "ratios_proportions.additive_instead_of_multiplicative": {
+      "rows": 20,
+      "out_of_scope_text": 20
+    },
+    "ratios_proportions.each_fraction_digit_is_ratio": {
+      "rows": 16,
+      "out_of_scope_text": 16
+    },
+    "ratios_proportions.ratio_as_division_only": {
+      "rows": 18,
+      "out_of_scope_text": 18
+    },
+    "ratios_proportions.swap_ratios_or_units": {
+      "rows": 3,
+      "out_of_scope_text": 3
+    },
+    "rounding.decimal_places_same_as_sig_figs": {
+      "rows": 3,
+      "out_of_scope_text": 3
+    },
+    "rounding.leading_zeros_are_significant": {
+      "rows": 34,
+      "out_of_scope_text": 34
+    },
+    "rounding.trailing_zeros_always_significant": {
+      "rows": 28,
+      "out_of_scope_text": 28
+    },
+    "scientific_notation.add_coefficients_when_multiplying": {
+      "rows": 11,
+      "parsed": 6,
+      "top1": 0,
+      "abstain": 6,
+      "out_of_scope_text": 5
+    },
+    "scientific_notation.count_all_zeros_for_exponent": {
+      "rows": 15,
+      "out_of_scope_text": 15
+    },
+    "scientific_notation.ignore_different_powers_of_ten": {
+      "rows": 15,
+      "parsed": 12,
+      "top1": 0,
+      "abstain": 12,
+      "out_of_scope_text": 3
+    },
+    "scientific_notation.wrong_exponent_sign": {
+      "rows": 15,
+      "out_of_scope_text": 15
+    },
+    "statistics.ignore_outliers_effect": {
+      "rows": 17,
+      "out_of_scope_text": 17
+    },
+    "statistics.mean_without_understanding": {
+      "rows": 30,
+      "out_of_scope_text": 30
+    },
+    "statistics.mode_must_exist": {
+      "rows": 9,
+      "out_of_scope_text": 9
+    },
+    "subtraction.always_borrow_left": {
+      "rows": 1,
+      "parsed": 1,
+      "top1": 0,
+      "abstain": 1
+    },
+    "subtraction.borrow_from_bottom": {
+      "rows": 14,
+      "parsed": 6,
+      "top1": 0,
+      "abstain": 6,
+      "out_of_scope_text": 8
+    },
+    "subtraction.carry_ones_digit_instead_of_tens": {
+      "rows": 22,
+      "parsed": 13,
+      "top1": 0,
+      "abstain": 13,
+      "out_of_scope_text": 9
+    },
+    "subtraction.decompose_by_place_value_label": {
+      "rows": 19,
+      "out_of_scope_text": 19
+    },
+    "subtraction.diff_0_n_equals_n": {
+      "rows": 13,
+      "parsed": 9,
+      "top1": 0,
+      "abstain": 9,
+      "out_of_scope_text": 4
+    },
+    "subtraction.no_column_limit": {
+      "rows": 19,
+      "parsed": 10,
+      "top1": 0,
+      "abstain": 10,
+      "out_of_scope_text": 9
+    },
+    "subtraction.skip_equal": {
+      "rows": 13,
+      "parsed": 8,
+      "top1": 0,
+      "abstain": 8,
+      "out_of_scope_text": 5
+    },
+    "subtraction.smaller_from_larger": {
+      "rows": 39,
+      "parsed": 8,
+      "top1": 0,
+      "abstain": 8,
+      "out_of_scope_text": 31
+    },
+    "subtraction.stops_borrow_at_zero": {
+      "rows": 3,
+      "parsed": 3,
+      "top1": 0,
+      "abstain": 3
+    },
+    "subtraction.subtract_smaller_from_larger_each_column": {
+      "rows": 2,
+      "parsed": 1,
+      "top1": 0,
+      "abstain": 1,
+      "out_of_scope_text": 1
+    },
+    "word_problems.include_all_numbers_given": {
+      "rows": 36,
+      "out_of_scope_text": 36
+    }
+  }
+}

@@ -1,0 +1,45 @@
+"""Make a fresh practice problem that exercises the same misconception."""
+from __future__ import annotations
+
+import random
+import re
+
+import sympy as sp
+
+from .expr import parse_line, to_sympy, Relation
+
+
+def pretty(v) -> str:
+    return str(sp.expand(v)).replace("**", "^").replace("*", "")
+
+
+def practice_like(problem: str, seed: int = 0) -> dict | None:
+    """Swap the whole numbers in the problem for new ones of similar size."""
+    rnd = random.Random(seed or hash(problem) & 0xFFFF)
+
+    def swap(m):
+        v = int(m.group(0))
+        if v in (0, 1):
+            return m.group(0)          # keep 0 and 1: they carry the structure (x^0, 1x)
+        lo, hi = max(2, v // 2), max(3, v + v // 2 + 1)
+        new = rnd.randint(lo, hi)
+        if re.search(r"√\s*$", problem[:m.start()]):
+            new = rnd.choice([4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144])
+        return str(new)
+
+    for _ in range(20):
+        text = re.sub(r"(?<![\^\d.])\d+(?![\d.]*\s*/\s*0)", swap, problem)
+        if text == problem:
+            continue
+        try:
+            obj = parse_line(text)
+            if isinstance(obj, Relation):
+                from .diagnose import _solution_set
+                sol = _solution_set(obj)
+                ans = None if sol is None else str(sol).replace("**", "^")
+            else:
+                ans = pretty(to_sympy(obj))
+            return {"problem": text, "answer": ans}
+        except Exception:
+            continue
+    return None

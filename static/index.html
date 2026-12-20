@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misstep: find the step where your maths went wrong</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#e3e6ee; --ok:#1a7f4b; --bad:#c0392b; --accent:#2f5bea; --soft:#f5f7fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:#fff; }
+  main { max-width:860px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
+  label { font-weight:600; font-size:14px; }
+  textarea { width:100%; height:220px; font:17px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace; padding:12px; border:1px solid var(--line); border-radius:10px; resize:vertical; }
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  button, select { font:inherit; padding:9px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .steps { list-style:none; padding:0; margin:0; font:17px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .steps li { padding:6px 10px; border-radius:8px; display:flex; gap:10px; align-items:center; }
+  .steps li .mark { width:22px; text-align:center; font-family:system-ui; }
+  .steps li.ok .mark { color:var(--ok); }
+  .steps li.bad { background:#fdecea; }
+  .steps li.bad .mark { color:var(--bad); }
+  .steps li.after { color:#9aa1ae; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:16px; background:var(--soft); }
+  .card h2 { font-size:18px; margin:0 0 8px; }
+  .k { color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.04em; margin-top:10px; }
+  code { background:#fff; border:1px solid var(--line); padding:1px 6px; border-radius:6px; }
+  .alt { color:var(--muted); font-size:14px; margin-top:8px; }
+  .empty { color:var(--muted); }
+  footer { margin-top:32px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Misstep</h1>
+  <p class="sub">Type a maths problem and your working, one step per line. Misstep finds the first step that is wrong and names the misconception that produces exactly that mistake.</p>
+  <div class="grid">
+    <div>
+      <label for="work">Problem on line 1, then your steps</label>
+      <textarea id="work" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="primary" id="go">Check my steps</button>
+        <select id="ex" aria-label="Examples">
+          <option value="">Try an example…</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label>Your steps</label>
+      <ul class="steps" id="steps"><li class="empty">Results appear here.</li></ul>
+      <div id="out"></div>
+    </div>
+  </div>
+  <footer>Diagnosis is symbolic: each misconception is a small executable “wrong rule”, and Misstep searches for the one that reproduces your exact step. It never guesses a reason it cannot reproduce.</footer>
+</main>
+<script>
+const EXAMPLES = {
+  "Expanding a bracket squared": "(x + 3)^2 - 2x\nx^2 + 9 - 2x\nx^2 - 2x + 9",
+  "Solving an equation": "3x + 16 = x + 18\n3x + x + 16 = 18\n4x + 16 = 18\n4x = 2\nx = 0.5",
+  "Powers": "(2x^3)^4\n2x^12",
+  "Fractions": "2/5 + 1/4\n3/9\n1/3",
+  "Order of operations": "10 + 10 × 3\n20 × 3\n60",
+  "Negative numbers": "26 - (-15)\n26 - 15\n11",
+  "All correct": "2(x + 3) - 4\n2x + 6 - 4\n2x + 2",
+};
+const ex = document.getElementById('ex');
+for (const k of Object.keys(EXAMPLES)) { const o = document.createElement('option'); o.value = k; o.textContent = k; ex.appendChild(o); }
+ex.onchange = () => { if (ex.value) { work.value = EXAMPLES[ex.value]; run(); } };
+const work = document.getElementById('work');
+work.value = EXAMPLES["Expanding a bracket squared"];
+document.getElementById('go').onclick = run;
+function esc(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+async function run() {
+  const lines = work.value.split('\n');
+  const r = await fetch('/api/check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({lines})});
+  const d = await r.json();
+  const ul = document.getElementById('steps'); ul.innerHTML = '';
+  d.lines.forEach((l, i) => {
+    const li = document.createElement('li');
+    let cls = 'ok', mark = i === 0 ? '•' : '✓';
+    if (d.parse_errors[i] !== undefined) { cls = 'after'; mark = '?'; }
+    if (d.first_wrong !== null && i === d.first_wrong) { cls = 'bad'; mark = '✗'; }
+    if (d.first_wrong !== null && i > d.first_wrong) { cls = 'after'; mark = '·'; }
+    li.className = cls; li.innerHTML = `<span class="mark">${mark}</span><span>${esc(l)}</span>`;
+    ul.appendChild(li);
+  });
+  const out = document.getElementById('out');
+  if (d.first_wrong === null) {
+    out.innerHTML = `<div class="card"><h2>Every step follows from the one before.</h2>` +
+      (Object.keys(d.parse_errors).length ? `<div class="alt">Lines marked ? could not be read.</div>` : '') + `</div>`;
+    return;
+  }
+  const dg = d.diagnosis, m = dg.matches[0];
+  if (!m) { out.innerHTML = `<div class="card"><h2>Line ${d.first_wrong + 1} does not follow from line ${d.first_wrong}.</h2><div>${esc(dg.note)}</div></div>`; return; }
+  let html = `<div class="card"><h2>Line ${d.first_wrong + 1}: ${esc(m.name)}</h2>` +
+    `<div class="k">What happened</div><div>Applied to <code>${esc(m.location)}</code>, the rule <b>${esc(m.wrong)}</b> gives <code>${esc(m.buggy_step)}</code>, which is exactly your line ${d.first_wrong + 1}.</div>` +
+    `<div class="k">The correct rule</div><div>${esc(m.right)}</div>`;
+  if (dg.matches.length > 1) html += `<div class="alt">Also consistent with: ${dg.matches.slice(1).map(x => esc(x.name)).join('; ')}</div>`;
+  if (d.practice) html += `<div class="k">Try one</div><div><code>${esc(d.practice.problem)}</code>` + (d.practice.answer ? ` <details style="display:inline"><summary>answer</summary><code>${esc(d.practice.answer)}</code></details>` : '') + `</div>`;
+  out.innerHTML = html + `</div>`;
+}
+run();
+</script>
+</body>
+</html>
